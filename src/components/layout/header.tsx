@@ -1,11 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, useAnimationControls } from 'motion/react';
+import { motion } from 'motion/react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import Logo from '@/components/layout/logo';
+
+const SCROLL_TOP_THRESHOLD = 80;
+const SCROLL_DELTA_THRESHOLD = 4;
 
 const getSectionHref = (id: string) => `/#${id}`;
 
@@ -16,15 +19,30 @@ const navigationLinks = [
   { name: 'Contact', href: getSectionHref('contact'), id: 'contact' },
 ];
 
+const SCROLLED_HEADER_BASE = 'border-border/50 backdrop-blur-md';
+
 // A different subtle background tint per section, so the bar visually
-// echoes wherever the user currently is on the page. Falls back to the
-// route's default background before any section has been scrolled into view.
+// echoes wherever the user currently is on the page once scrolled past the hero.
 const SECTION_BACKGROUND: Record<string, string> = {
-  [getSectionHref('about')]: 'bg-muted',
-  [getSectionHref('stack')]: 'bg-accent',
-  [getSectionHref('projects')]: 'bg-secondary',
-  [getSectionHref('contact')]: 'bg-primary/10',
+  [getSectionHref('about')]: `bg-muted/75 ${SCROLLED_HEADER_BASE}`,
+  [getSectionHref('stack')]: `bg-accent/75 ${SCROLLED_HEADER_BASE}`,
+  [getSectionHref('projects')]: `bg-secondary/75 ${SCROLLED_HEADER_BASE}`,
+  [getSectionHref('contact')]: `bg-primary/10 ${SCROLLED_HEADER_BASE}`,
 };
+
+const DEFAULT_SCROLLED_BG = `bg-background/80 ${SCROLLED_HEADER_BASE}`;
+
+const subscribeToScroll = (onStoreChange: () => void) => {
+  window.addEventListener('scroll', onStoreChange, { passive: true });
+  window.addEventListener('resize', onStoreChange, { passive: true });
+  return () => {
+    window.removeEventListener('scroll', onStoreChange);
+    window.removeEventListener('resize', onStoreChange);
+  };
+};
+
+const getScrolledSnapshot = () => window.scrollY >= SCROLL_TOP_THRESHOLD;
+const getScrolledServerSnapshot = () => false;
 
 const containerVariants = {
   open: {
@@ -42,26 +60,32 @@ const linkVariants = {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const isHome = pathname === '/';
+  const isScrolled = useSyncExternalStore(
+    subscribeToScroll,
+    getScrolledSnapshot,
+    getScrolledServerSnapshot,
+  );
   const [open, setOpen] = useState(false); // desktop reveal-on-click menu
   const [sheetOpen, setSheetOpen] = useState(false); // mobile Sheet panel
   const [hidden, setHidden] = useState(false); // whole bar hidden on scroll-down
   const [activeHash, setActiveHash] = useState('');
   const lastY = useRef(0);
-  const controls = useAnimationControls();
 
   useEffect(() => {
-    lastY.current = window.scrollY;
+    lastY.current = Math.max(0, window.scrollY);
 
     const onScroll = () => {
-      const y = window.scrollY;
+      const y = Math.max(0, window.scrollY);
       const diff = y - lastY.current;
 
-      if (y < 80) {
+      if (y < SCROLL_TOP_THRESHOLD) {
         setHidden(false);
-        setActiveHash(''); // back at hero — clear active section
-      } else if (diff > 4) {
+      } else if (diff > SCROLL_DELTA_THRESHOLD) {
         setHidden(true);
-      } else if (diff < -4) {
+        setOpen(false);
+        setSheetOpen(false);
+      } else if (diff < -SCROLL_DELTA_THRESHOLD) {
         setHidden(false);
         setOpen(false);
         setSheetOpen(false);
@@ -75,32 +99,35 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    controls.start(hidden ? 'hidden' : 'visible');
-    if (hidden) {
-      setOpen(false); // close the desktop menu once the bar itself is off-screen
-      setSheetOpen(false); // close the mobile menu too
-    }
-  }, [hidden, controls]);
+    if (!isHome) return;
 
-  useEffect(() => {
     const sections = navigationLinks
       .map((link) => document.getElementById(link.id))
       .filter(Boolean) as HTMLElement[];
 
     if (sections.length === 0) return;
 
+    const visibleSections = new Set<string>();
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveHash(getSectionHref(entry.target.id));
+          if (entry.isIntersecting) {
+            visibleSections.add(entry.target.id);
+          } else {
+            visibleSections.delete(entry.target.id);
+          }
         });
+
+        const current = navigationLinks.find((link) => visibleSections.has(link.id));
+        setActiveHash(current ? current.href : '');
       },
       { rootMargin: '-40% 0px -50% 0px' },
     );
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
@@ -108,19 +135,25 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const bgClass =
-    SECTION_BACKGROUND[activeHash] ?? (pathname === '/' ? 'bg-transparent' : 'bg-background');
+  // Guarantee the hero header stays clear at the top of "/" and never leaks
+  // section state onto other routes, regardless of observer timing.
+  const visibleActiveHash = isHome && isScrolled ? activeHash : '';
+  const bgClass = !isHome
+    ? DEFAULT_SCROLLED_BG
+    : !isScrolled
+      ? 'border-transparent bg-transparent'
+      : (SECTION_BACKGROUND[visibleActiveHash] ?? DEFAULT_SCROLLED_BG);
 
   return (
     <motion.header
       initial="visible"
-      animate={controls}
+      animate={hidden ? 'hidden' : 'visible'}
       variants={{
         // Hiding is quick and sharp; coming back is a touch slower and softer.
         visible: { y: 0, transition: { duration: 0.35, ease: 'easeOut' as const } },
         hidden: { y: '-100%', transition: { duration: 0.15, ease: 'easeIn' as const } },
       }}
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${bgClass}`}
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${bgClass}`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         {/* Logo */}
@@ -140,7 +173,7 @@ export default function Navbar() {
             aria-hidden={!open}
           >
             {navigationLinks.map((item) => {
-              const isActive = activeHash === item.href;
+              const isActive = visibleActiveHash === item.href;
               return (
                 <motion.div
                   key={item.name}
@@ -210,7 +243,7 @@ export default function Navbar() {
                       href={item.href}
                       onClick={() => setSheetOpen(false)}
                       className={
-                        activeHash === item.href
+                        visibleActiveHash === item.href
                           ? 'bg-muted text-foreground block rounded-xl px-4 py-3 text-sm font-semibold'
                           : 'text-muted-foreground hover:text-foreground block rounded-xl px-4 py-3 text-sm font-semibold transition-colors'
                       }

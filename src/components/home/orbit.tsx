@@ -282,7 +282,7 @@ function OrbitCard({ feature, onHoverStart, onHoverEnd }: OrbitCardProps) {
 
   return (
     <motion.div
-      className={cn('absolute z-10 w-47', POSITION_CLASSES[feature.position])}
+      className={cn('absolute z-10 w-60', POSITION_CLASSES[feature.position])}
       whileHover={{ scale: 1.06 }}
       transition={{ duration: 0.25, ease: 'easeOut' }}
       onHoverStart={onHoverStart}
@@ -290,7 +290,7 @@ function OrbitCard({ feature, onHoverStart, onHoverEnd }: OrbitCardProps) {
     >
       <div
         className={cn(
-          'bg-card/40 flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 shadow-[0_4px_24px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-[border-color,box-shadow] duration-300 dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)]',
+          'bg-card/40 flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 shadow-[0_4px_24px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-[border-color,box-shadow] duration-300 dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)]',
           feature.borderColor,
           feature.hoverBorderColor,
           feature.hoverShadow,
@@ -354,7 +354,7 @@ export function OrbitFeatures() {
   return (
     <section
       aria-labelledby="orbit-features-heading"
-      className="relative flex w-full max-w-130 items-center justify-center"
+      className="relative flex w-full max-w-[632px] items-center justify-center"
     >
       {/* Real heading for the section. Visually hidden (the "Full Stack
           Developer" core communicates this visually) but present in the DOM
@@ -378,7 +378,7 @@ export function OrbitFeatures() {
         {/* ---------------- Desktop / tablet orbit ---------------- */}
         <div
           aria-hidden
-          className="relative hidden h-105 w-full items-center justify-center [--orbit-radius:150px] md:flex lg:h-120 lg:[--orbit-radius:180px]"
+          className="relative hidden h-116 w-full items-center justify-center [--orbit-radius:195px] md:flex"
         >
           <OrbitRings />
 

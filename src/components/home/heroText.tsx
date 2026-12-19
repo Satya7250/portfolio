@@ -20,14 +20,14 @@ export default function HeroText({ profile }: HeroTextProps) {
         duration: 0.8,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="flex max-w-2xl flex-col items-center gap-10 text-center lg:items-start lg:text-left"
+      className="mx-auto flex max-w-2xl flex-col items-center gap-10 text-center xl:mx-0 xl:items-start xl:text-left"
     >
       <div className="space-y-6">
         <motion.h1
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="text-5xl leading-tight font-extrabold tracking-tight sm:text-6xl lg:text-7xl"
+          className="text-5xl leading-tight font-extrabold tracking-tight sm:text-6xl xl:text-7xl"
         >
           Hi, I'm <span className="text-emerald-700 dark:text-emerald-700">Satya Prakash</span>
         </motion.h1>

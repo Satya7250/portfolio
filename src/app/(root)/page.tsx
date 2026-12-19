@@ -45,7 +45,7 @@ export default async function Home() {
       {/* Hero */}
       <section
         id="home"
-        className="relative isolate mx-auto flex min-h-screen max-w-7xl items-center px-6 py-24 select-none"
+        className="relative isolate mx-auto flex min-h-screen max-w-7xl items-center px-2 py-24 select-none md:px-0"
       >
         <div
           aria-hidden="true"
@@ -71,12 +71,12 @@ export default async function Home() {
           />
         </div>
 
-        <div className="relative z-10 grid w-full items-center gap-20 lg:grid-cols-2">
+        <div className="relative z-10 grid w-full items-center gap-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:gap-12">
           {/* Left */}
           <HeroText profile={profile} />
 
           {/* Right */}
-          <div className="flex justify-center lg:justify-end">
+          <div className="flex justify-center xl:justify-end">
             <OrbitFeatures />
           </div>
         </div>
