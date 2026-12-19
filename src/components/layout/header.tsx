@@ -6,9 +6,20 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'motion/react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import Logo from '@/components/layout/logo';
+import nib from '@/components/sounds/nib';
+import { playSound } from '@/components/sounds/react-bits-sound';
 
 const SCROLL_TOP_THRESHOLD = 80;
 const SCROLL_DELTA_THRESHOLD = 4;
+
+const MENU_SOUND_TUNE = { volume: -6, length: 0.9 };
+const playNib = () => {
+  try {
+    void playSound(nib, MENU_SOUND_TUNE).catch(() => {});
+  } catch {
+    // Ignore audio failures so the menu toggle always succeeds
+  }
+};
 
 const getSectionHref = (id: string) => `/#${id}`;
 
@@ -198,7 +209,10 @@ export default function Navbar() {
           </motion.nav>
 
           <button
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => {
+              playNib();
+              setOpen((v) => !v);
+            }}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             className="relative flex h-9 w-9 shrink-0 flex-col items-center justify-center gap-1.5"
@@ -221,6 +235,7 @@ export default function Navbar() {
           <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
             <SheetTrigger asChild>
               <button
+                onClick={playNib}
                 aria-label="Open menu"
                 className="relative flex h-9 w-9 shrink-0 flex-col items-center justify-center gap-1.5"
               >

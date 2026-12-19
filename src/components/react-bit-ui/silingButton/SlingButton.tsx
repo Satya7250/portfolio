@@ -13,7 +13,19 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowUp02Icon } from '@hugeicons/core-free-icons';
 
+import swish from '@/components/sounds/swish';
+import { playSound } from '@/components/sounds/react-bits-sound';
+
 import './SlingButton.css';
+
+const SWISH_SOUND_TUNE = { volume: -6, length: 0.9 };
+const playSwish = () => {
+  try {
+    void playSound(swish, SWISH_SOUND_TUNE).catch(() => {});
+  } catch {
+    // Ignore audio failures so the sling action always succeeds
+  }
+};
 
 const GAP = 4;
 const SLOP = { fine: 4, coarse: 8 };
@@ -330,6 +342,7 @@ export default function SlingButton({
     power.current = 0;
     if (reduce) flash();
     else launchDot();
+    playSwish();
     onSend?.();
   };
 
@@ -377,6 +390,7 @@ export default function SlingButton({
       }
       if (!fire || reduce) relaxIcon();
       if (fire) {
+        playSwish();
         onSend?.();
         if (reduce) {
           flash();
