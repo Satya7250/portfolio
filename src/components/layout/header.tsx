@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { motion, useAnimationControls } from 'motion/react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import Logo from '@/components/layout/logo';
@@ -17,9 +18,8 @@ const navigationLinks = [
 
 // A different subtle background tint per section, so the bar visually
 // echoes wherever the user currently is on the page. Falls back to the
-// plain background color before any section has been scrolled into view.
+// route's default background before any section has been scrolled into view.
 const SECTION_BACKGROUND: Record<string, string> = {
-  '': 'bg-background',
   [getSectionHref('about')]: 'bg-muted',
   [getSectionHref('stack')]: 'bg-accent',
   [getSectionHref('projects')]: 'bg-secondary',
@@ -41,6 +41,7 @@ const linkVariants = {
 };
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false); // desktop reveal-on-click menu
   const [sheetOpen, setSheetOpen] = useState(false); // mobile Sheet panel
   const [hidden, setHidden] = useState(false); // whole bar hidden on scroll-down
@@ -107,7 +108,8 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const bgClass = SECTION_BACKGROUND[activeHash] ?? 'bg-background';
+  const bgClass =
+    SECTION_BACKGROUND[activeHash] ?? (pathname === '/' ? 'bg-transparent' : 'bg-background');
 
   return (
     <motion.header

@@ -13,6 +13,7 @@ import { CertificationsSection } from '@/components/home/certificate/certificate
 import { getPublishedCertifications } from '@/data/certificate';
 import { getTechStackSection } from '@/lib/tech-stack';
 import { getHeading } from '@/lib/section-headings';
+import LightRays from '@/components/react-bit-ui/LightRays/LightRays';
 
 export default async function Home() {
   const [
@@ -40,13 +41,37 @@ export default async function Home() {
   ]);
 
   return (
-    <main className="bg-background relative overflow-hidden">
+    <main className="bg-background relative">
       {/* Hero */}
       <section
         id="home"
-        className="relative mx-auto flex min-h-screen max-w-7xl items-center px-6 py-24"
+        className="relative isolate mx-auto flex min-h-screen max-w-7xl items-center px-6 py-24 select-none"
       >
-        <div className="grid w-full items-center gap-20 lg:grid-cols-2">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 bg-[radial-gradient(ellipse_at_50%_0%,rgba(0,199,138,0.12),transparent_68%)]"
+        >
+          <LightRays
+            className="h-full w-full"
+            raysOrigin="top-center"
+            raysSpeed={0.8}
+            lightSpread={0.9}
+            rayLength={2.2}
+            glow={0.9}
+            intensity={1.2}
+            followMouse={false}
+            opacity={0.65}
+            style={{}}
+          />
+          
+          {/* Fade the backdrop into the About section. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-48 bg-linear-to-b from-transparent to-background"
+          />
+        </div>
+
+        <div className="relative z-10 grid w-full items-center gap-20 lg:grid-cols-2">
           {/* Left */}
           <HeroText profile={profile} />
 
@@ -57,7 +82,7 @@ export default async function Home() {
         </div>
 
         {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
+        <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
           <ScrollIndicator />
         </div>
       </section>
